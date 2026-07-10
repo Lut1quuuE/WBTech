@@ -1,0 +1,385 @@
+openapi: "3.1.0"
+info:
+  title: EatAndPay
+  version: "1.0.0"
+servers:
+  - url: https://eat-and-pay.t02.ru
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    
+    Category:
+      type: object
+      required: [id, name, image]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        image:
+          type: string
+          format: uri
+      
+    # --- Используется в GET /products (список) ---
+    ProductPreview:
+      type: object
+      required: [id, name, image, weight, price, rating, reviewCount, isFavorite]
+      properties:
+        id:
+          type: string
+        image:
+          type: string
+          format: uri
+        name:
+          type: string
+        weight:
+          type: number
+        price:
+          type: integer
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        isFavorite:
+          type: boolean
+        discount:
+          type: number
+
+    # --- Используется в GET /products/{id} (детальная) ---
+    Review:
+      type: object
+      required: [rating, author, createdAt, content, images]
+      properties:
+        rating:
+          type: integer
+        author:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        content:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+
+    Product:
+      type: object
+      required: [id, name, image, price, weight, rating, description, isFavorite]
+      properties:
+        id:
+          type: string
+        image:
+          type: string
+          format: uri
+        name:
+          type: string
+        weight:
+          type: number
+        price:
+          type: integer
+        rating:
+          type: number
+        description:
+          type: string
+        isFavorite:
+          type: boolean
+        discount:
+          type: number
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+
+    # --- Используется в корзине и заказах ---
+    OrderItem:
+      type: object
+      required: [id, image, name, weight, price, quantity]
+      properties:
+        id:
+          type: string
+        image:
+          type: string
+        name:
+          type: string
+        weight:
+          type: integer
+        price:
+          type: integer
+        quantity:
+          type: integer
+
+    # --- Используется в GET /orders ---
+    Address:
+      type: object
+      required: [addressLine, coordinates]
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: number
+        addressLine:
+          type: string
+        floor:
+          type: string
+        entrance:
+          type: string
+        intercomCode:
+          type: string
+        comment:
+          type: string
+
+    Order:
+      type: object
+      required: [id, status, address, orderPrice, deliveryPrice, totalPrice, totalItems, items]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [active, completed]
+        deliveryDate:
+          type: string
+        address:
+          $ref: "#/components/schemas/Address"
+        orderPrice:
+          type: integer
+        deliveryPrice:
+          type: integer
+        totalPrice:
+          type: integer
+        totalItems:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+paths:
+
+  /categories:
+    get:
+      operationId: getCategories
+      summary: Список категорий
+      responses:
+        "200":
+          description: Категории
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+        "401":
+          description: Не авторизован
+
+  # ───────────────────────────────
+  # PRODUCTS
+  # ───────────────────────────────
+    
+  /products:
+    get:
+      operationId: getProducts
+      summary: Список товаров
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Список товаров с пагинацией
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [currentPage, totalPages, data]
+                properties:
+                  currentPage:
+                    type: integer
+                  totalPages:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProductPreview"
+        "401":
+          description: Не авторизован
+
+  /products/{id}:
+    get:
+      operationId: getProductById
+      summary: Детальная информация о товаре
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Продукт
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "401":
+          description: Не авторизован
+        "404":
+          description: Не найден
+
+  # ───────────────────────────────
+  # CART
+  # ───────────────────────────────
+
+  /cart:
+    get:
+      operationId: getCart
+      summary: Получить содержимое корзины
+      responses:
+        "200":
+          description: Корзина
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deliveryTime, orderPrice, deliveryPrice, totalPrice, items, totalItems]
+                properties:
+                  deliveryTime:
+                    type: integer
+                  orderPrice:
+                    type: integer
+                  deliveryPrice:
+                    type: integer
+                  totalPrice:
+                    type: integer
+                  totalItems:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/OrderItem"
+        "401":
+          description: Не авторизован
+
+  /cart/items:
+    post:
+      operationId: addCartItem
+      summary: Добавить товар в корзину
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Новое кол-во товаров в корзине
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total]
+                properties:
+                  total:
+                    type: integer
+        "401":
+          description: Не авторизован
+        "404":
+          description: Товар не найден
+
+  /cart/items/{id}:
+    delete:
+      operationId: removeCartItem
+      summary: Удалить товар из корзины
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Новое кол-во товаров в корзине
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+        "401":
+          description: Не авторизован
+        "404":
+          description: Товар не найден
+
+  # ───────────────────────────────
+  # ORDERS
+  # ───────────────────────────────
+
+  /orders:
+    get:
+      operationId: getOrders
+      summary: Список заказов пользователя
+      responses:
+        "200":
+          description: Заказы
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+        "401":
+          description: Не авторизован
+
+    post:
+      operationId: createOrder
+      summary: Создать новый заказ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paymentMethod, addressID]
+              properties:
+                paymentMethod:
+                  type: string
+                addressID:
+                  type: string
+      responses:
+        "200":
+          description: Заказ создан
+        "400":
+          description: Ошибка валидации
+        "401":
+          description: Не авторизован
