@@ -10,21 +10,27 @@ import SwiftUI
 struct CatalogView: View {
     @Environment(\.apiClient) private var client
     @State private var categoriesService: CategoriesService
+    private let router: Router = ServiceLocator.shared.resolve()
 
     init(client: Client) {
         _categoriesService = State(initialValue: CategoriesService(client: client))
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: Binding(
+            get: { router.path },
+            set: { router.path = $0 }
+        )) {
             ScrollView {
                 LazyVGrid(columns: [
-                    GridItem(.flexible(), alignment: .top),
-                    GridItem(.flexible(), alignment: .top),
-                    GridItem(.flexible(), alignment: .top)
-                ], spacing: 12) {
-                    ForEach(categoriesService.categories, id: \.id) { category in
-                        NavigationLink(value: category) {
+                    GridItem(.flexible(), spacing: 12, alignment: .top),
+                    GridItem(.flexible(), spacing: 12, alignment: .top),
+                    GridItem(.flexible(), spacing: 12, alignment: .top)
+                ], spacing: 14) {
+                    ForEach(categoriesService.categories) { category in
+                        Button {
+                            router.push(.products(category: category))
+                        } label: {
                             CategoryCard(category: category)
                         }
                         .buttonStyle(.plain)
@@ -33,9 +39,14 @@ struct CatalogView: View {
                 .padding(.horizontal, 16)
             }
             .navigationTitle("Каталог")
-            .navigationDestination(for: Components.Schemas.Category.self) { category in
-                if let client {
-                    ProductsView(client: client, category: category)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .products(let category):
+                    if let client {
+                        ProductsView(client: client, category: category)
+                    }
+                default:
+                    EmptyView()
                 }
             }
             .task {

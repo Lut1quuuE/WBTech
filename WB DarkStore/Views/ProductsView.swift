@@ -7,27 +7,50 @@
 
 import SwiftUI
 
+struct ProductID: Identifiable {
+    let id: String
+}
+
 struct ProductsView: View {
     @State private var productsService: ProductsService
-    let category: Components.Schemas.Category
+    @State private var cartService: CartService
+    @State private var selectedProduct: ProductID?
+    let category: Category
+    let client: Client
 
-    init(client: Client, category: Components.Schemas.Category) {
+    init(client: Client, category: Category) {
+        self.client = client
         self.category = category
         _productsService = State(initialValue: ProductsService(client: client))
+        _cartService = State(initialValue: CartService(client: client))
     }
 
+    private let columnsCount = 2
+    private let columnSpacing: CGFloat = 12
+    private let horizontalPadding: CGFloat = 16
+
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: [
-                GridItem(.flexible(), alignment: .top),
-                GridItem(.flexible(), alignment: .top),
-                GridItem(.flexible(), alignment: .top)
-            ], spacing: 12) {
-                ForEach(productsService.products, id: \.id) { product in
-                    ProductCard(product: product)
+        GeometryReader { geo in
+            let totalSpacing = columnSpacing * CGFloat(columnsCount - 1) + horizontalPadding * 2
+            let cardWidth = (geo.size.width - totalSpacing) / CGFloat(columnsCount)
+
+            ScrollView {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.fixed(cardWidth), spacing: columnSpacing), count: columnsCount),
+                    spacing: 16
+                ) {
+                    ForEach(productsService.products) { product in
+                        ProductCard(product: product, width: cardWidth) {
+                            Task { await cartService.addItem(id: product.id) }
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            selectedProduct = ProductID(id: product.id)
+                        }
+                    }
                 }
+                .padding(.horizontal, horizontalPadding)
             }
-            .padding(.horizontal, 16)
         }
         .navigationTitle(category.name)
         .task {
@@ -39,6 +62,9 @@ struct ProductsView: View {
             } else if let error = productsService.error {
                 Text("Ошибка: \(error.localizedDescription)")
             }
+        }
+        .sheet(item: $selectedProduct) { product in
+            ProductDetailView(client: client, productId: product.id)
         }
     }
 }

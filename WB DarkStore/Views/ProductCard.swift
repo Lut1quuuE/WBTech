@@ -8,33 +8,63 @@
 import SwiftUI
 
 struct ProductCard: View {
-    let product: Components.Schemas.ProductPreview
+    let product: ProductPreview
+    let width: CGFloat
+    let onAddToCart: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-
-            GeometryReader { geo in
+            ZStack(alignment: .topTrailing) {
                 AsyncImage(url: URL(string: product.image)) { image in
                     image
                         .resizable()
                         .scaledToFill()
-                        .frame(width: geo.size.width, height: 100)
+                        .frame(width: width, height: 256)
                         .clipped()
                 } placeholder: {
-                    Color.gray.opacity(0.15)
-                        .frame(width: geo.size.width, height: 100)
+                    DSColors.secondaryBackground
+                        .frame(width: width, height: 256)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-            .frame(height: 100)
 
-            Text(product.name)
-                .font(.caption)
-                .lineLimit(2)
+                Image(systemName: product.isFavorite ? "heart.fill" : "heart")
+                    .foregroundColor(product.isFavorite ? DSColors.favorite : .white)
+                    .padding(8)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .padding(6)
+            }
+            .frame(width: width, height: 256)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
 
             Text("\(product.price) ₽")
-                .font(.caption)
-                .fontWeight(.semibold)
+                .font(DSTypography.headline)
+
+            Text("\(product.name)  \(Int(product.weight))г")
+                .font(DSTypography.caption)
+                .foregroundColor(DSColors.secondaryText)
+                .lineLimit(1)
+
+            HStack(spacing: 4) {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 10))
+                    .foregroundColor(.yellow)
+                Text(String(format: "%.1f", product.rating))
+                Image(systemName: "bubble.left.fill")
+                    .font(.system(size: 10))
+                Text("\(product.reviewCount)")
+            }
+            .font(DSTypography.caption)
+            .foregroundColor(DSColors.secondaryText)
+
+            Button(action: onAddToCart) {
+                Text("В корзину")
+                    .font(DSTypography.caption)
+                    .foregroundColor(DSColors.text)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(DSColors.favorite.opacity(0.15))
+                    .clipShape(Capsule())
+            }
         }
+        .frame(width: width, alignment: .leading)
     }
 }

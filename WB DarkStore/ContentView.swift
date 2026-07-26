@@ -10,10 +10,15 @@ import OpenAPIRuntime
 
 struct ContentView: View {
     @Environment(\.apiClient) private var client
+    private let authService: AuthService = ServiceLocator.shared.resolve()
 
     var body: some View {
-        if let client {
-            CatalogView(client: client)
+        if authService.isLoggedIn {
+            if let client {
+                MainTabView(client: client)
+            }
+        } else {
+            LoginView()
         }
     }
 }

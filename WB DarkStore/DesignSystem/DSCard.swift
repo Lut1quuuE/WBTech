@@ -1,0 +1,27 @@
+//
+//  DSCard.swift
+//  WB DarkStore
+//
+//  Created by Ramazan Nazaev on 13.07.2026.
+//
+
+import SwiftUI
+
+struct DSCard<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            content
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColors.background)
+        .cornerRadius(16)
+        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 2)
+    }
+}

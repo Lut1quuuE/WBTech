@@ -12,7 +12,7 @@ import Observation
 final class CategoriesService {
     private let client: Client
 
-    private(set) var categories: [Components.Schemas.Category] = []
+    private(set) var categories: [Category] = []
     private(set) var isLoading = false
     private(set) var error: Error?
 
@@ -29,7 +29,8 @@ final class CategoriesService {
             let response = try await client.getCategories()
             switch response {
             case .ok(let okResponse):
-                categories = try okResponse.body.json
+                let dtos = try okResponse.body.json
+                categories = dtos.map(Category.init(from:))
             case .unauthorized:
                 error = APIError.unauthorized
             case .undocumented:

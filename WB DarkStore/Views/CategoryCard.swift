@@ -8,29 +8,41 @@
 import SwiftUI
 
 struct CategoryCard: View {
-    let category: Components.Schemas.Category
+    let category: Category
 
     var body: some View {
-        VStack(spacing: 6) {
-            GeometryReader { geo in
-                AsyncImage(url: URL(string: category.image)) { image in
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geo.size.width, height: 80)
-                        .clipped()
-                } placeholder: {
-                    Color.gray.opacity(0.15)
-                        .frame(width: geo.size.width, height: 80)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+        ZStack(alignment: .bottomLeading) {
+            AsyncImage(url: URL(string: category.image)) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                Color.clear
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            LinearGradient(
+                colors: [Color.white.opacity(0.65), Color.white.opacity(0)],
+                startPoint: .bottom,
+                endPoint: .top
+            )
             .frame(height: 80)
+            .frame(maxWidth: .infinity)
 
             Text(category.name)
-                .font(.caption)
-                .multilineTextAlignment(.center)
+                .font(DSTypography.tabItem)
+                .fontWeight(.semibold)
+                .multilineTextAlignment(.leading)
                 .lineLimit(2)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
         }
+        .frame(height: 120)
+        .frame(maxWidth: .infinity)
+        .clipped()
+        .background(DSColors.secondaryBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal, 2)
+        .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 2)
     }
 }
