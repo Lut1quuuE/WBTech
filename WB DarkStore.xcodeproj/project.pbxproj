@@ -9,10 +9,12 @@
 /* Begin PBXBuildFile section */
 		C02985422FF2D8690075EB75 /* OpenAPIRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = C02985412FF2D8690075EB75 /* OpenAPIRuntime */; };
 		C02985462FF2D8780075EB75 /* OpenAPIURLSession in Frameworks */ = {isa = PBXBuildFile; productRef = C02985452FF2D8780075EB75 /* OpenAPIURLSession */; };
+		C0B8C3F5301BA1DA006387F0 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = C0B8C3F4301BA1DA006387F0 /* DesignSystem */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		C02984F72FF2CC9C0075EB75 /* WB DarkStore.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WB DarkStore.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0B8C3F2301BA171006387F0 /* DesignSystem */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = DesignSystem; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -28,6 +30,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0B8C3F5301BA1DA006387F0 /* DesignSystem in Frameworks */,
 				C02985422FF2D8690075EB75 /* OpenAPIRuntime in Frameworks */,
 				C02985462FF2D8780075EB75 /* OpenAPIURLSession in Frameworks */,
 			);
@@ -39,6 +42,7 @@
 		C02984EE2FF2CC9C0075EB75 = {
 			isa = PBXGroup;
 			children = (
+				C0B8C3F2301BA171006387F0 /* DesignSystem */,
 				C02984F92FF2CC9C0075EB75 /* WB DarkStore */,
 				C02985382FF2D8330075EB75 /* Frameworks */,
 				C02984F82FF2CC9C0075EB75 /* Products */,
@@ -83,6 +87,7 @@
 			packageProductDependencies = (
 				C02985412FF2D8690075EB75 /* OpenAPIRuntime */,
 				C02985452FF2D8780075EB75 /* OpenAPIURLSession */,
+				C0B8C3F4301BA1DA006387F0 /* DesignSystem */,
 			);
 			productName = "WB DarkStore";
 			productReference = C02984F72FF2CC9C0075EB75 /* WB DarkStore.app */;
@@ -415,6 +420,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C02985442FF2D8780075EB75 /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */;
 			productName = OpenAPIURLSession;
+		};
+		C0B8C3F4301BA1DA006387F0 /* DesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DesignSystem;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

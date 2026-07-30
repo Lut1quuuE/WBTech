@@ -7,12 +7,18 @@
 
 import SwiftUI
 
-struct DSTextField: View {
+public struct DSTextField: View {
     let placeholder: String
     @Binding var text: String
     var isDisabled: Bool = false
+    
+    public init(placeholder: String, text: Binding<String>, isDisabled: Bool = false) {
+            self.placeholder = placeholder
+            self._text = text
+            self.isDisabled = isDisabled
+        }
 
-    var body: some View {
+    public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(placeholder)
                 .font(DSTypography.caption)

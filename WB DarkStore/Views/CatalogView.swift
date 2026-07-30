@@ -6,16 +6,17 @@
 //
 
 import SwiftUI
+import DesignSystem
 
 struct CatalogView: View {
     @Environment(\.apiClient) private var client
     @State private var categoriesService: CategoriesService
     private let router: Router = ServiceLocator.shared.resolve()
-
+    
     init(client: Client) {
         _categoriesService = State(initialValue: CategoriesService(client: client))
     }
-
+    
     var body: some View {
         NavigationStack(path: Binding(
             get: { router.path },
@@ -55,8 +56,10 @@ struct CatalogView: View {
             .overlay {
                 if categoriesService.isLoading {
                     ProgressView()
-                } else if let error = categoriesService.error {
-                    Text("Ошибка: \(error.localizedDescription)")
+                } else if categoriesService.error != nil {
+                    DSErrorView {
+                        Task { await categoriesService.loadCategories()}
+                    }
                 }
             }
         }

@@ -7,19 +7,25 @@
 
 import SwiftUI
 
-enum DSButtonStyle {
+public enum DSButtonStyle {
     case primary
     case secondary
     case outline
     case destructive
 }
 
-struct DSButton: View {
+public struct DSButton: View {
     let title: String
     let style: DSButtonStyle
     let action: () -> Void
+    
+    public init(title: String, style: DSButtonStyle, action: @escaping () -> Void) {
+            self.title = title
+            self.style = style
+            self.action = action
+        }
 
-    var body: some View {
+    public var body: some View {
         Button(action: action) {
             Text(title)
                 .font(DSTypography.headline)

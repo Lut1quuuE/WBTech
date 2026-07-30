@@ -8,11 +8,16 @@
 
 import SwiftUI
 
-struct DSStepper: View {
+public struct DSStepper: View {
     @Binding var quantity: Int
     var onRemove: () -> Void = {}
 
-    var body: some View {
+    public init(quantity: Binding<Int>, onRemove: @escaping () -> Void = {}) {
+            self._quantity = quantity
+            self.onRemove = onRemove
+        }
+    
+    public var body: some View {
         HStack(spacing: 16) {
             Button {
                 if quantity <= 1 {

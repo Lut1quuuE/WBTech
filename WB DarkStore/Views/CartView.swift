@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import DesignSystem
 
 struct CartView: View {
     @State private var cartService: CartService
@@ -16,7 +17,7 @@ struct CartView: View {
     init(client: Client) {
         _cartService = State(initialValue: CartService(client: client))
     }
-
+    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -27,9 +28,9 @@ struct CartView: View {
                         Text("\(totalItemsCount)")
                             .font(DSTypography.title)
                             .foregroundColor(DSColors.secondaryText)
-
+                        
                         Spacer()
-
+                        
                         Button {
                             authService.logout()
                         } label: {
@@ -40,7 +41,7 @@ struct CartView: View {
                     if let cart = cartService.cart {
                         Text("\(cart.deliveryTime) минут · \(totalItemsCount) товара")
                             .font(DSTypography.body)
-
+                        
                         VStack(alignment: .leading, spacing: 16) {
                             ForEach(cart.items) { item in
                                 CartItemRow(
@@ -82,9 +83,9 @@ private struct CartItemRow: View {
     let onIncrement: () -> Void
     let onDecrement: () -> Void
     let onRemove: () -> Void
-
+    
     @State private var quantity: Int
-
+    
     init(item: OrderItem, onIncrement: @escaping () -> Void, onDecrement: @escaping () -> Void, onRemove: @escaping () -> Void) {
         self.item = item
         self.onIncrement = onIncrement
@@ -92,7 +93,7 @@ private struct CartItemRow: View {
         self.onRemove = onRemove
         _quantity = State(initialValue: item.quantity)
     }
-
+    
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             AsyncImage(url: URL(string: item.image)) { image in
@@ -104,7 +105,7 @@ private struct CartItemRow: View {
             }
             .frame(width: 100, height: 100)
             .clipShape(RoundedRectangle(cornerRadius: 12))
-
+            
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(item.price) ₽")
                     .font(DSTypography.headline)

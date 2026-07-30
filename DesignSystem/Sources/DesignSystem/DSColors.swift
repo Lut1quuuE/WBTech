@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-struct DSColors {
-    static let primaryGradient = LinearGradient(
+public struct DSColors {
+    public static let primaryGradient = LinearGradient(
         colors: [
             Color(hex: "ED3CCA"),
             Color(hex: "DF34D2"),
@@ -23,15 +23,15 @@ struct DSColors {
         endPoint: .trailing
     )
 
-    static let primary = Color(hex: "7B2FF7")
+    public static let primary = Color(hex: "7B2FF7")
 
-    static let background = Color(.systemBackground)
-    static let secondaryBackground = Color(.secondarySystemBackground)
+    public static let background = Color(.systemBackground)
+    public static let secondaryBackground = Color(.secondarySystemBackground)
 
-    static let text = Color(.label)
-    static let secondaryText = Color(.secondaryLabel)
+    public static let text = Color(.label)
+    public static let secondaryText = Color(.secondaryLabel)
 
-    static let favorite = Color(hex: "FF3CAC")
+    public static let favorite = Color(hex: "FF3CAC")
 
-    static let destructive = Color.red
+    public static let destructive = Color.red
 }
