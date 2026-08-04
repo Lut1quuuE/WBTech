@@ -46,6 +46,8 @@ struct Cart {
         self.deliveryPrice = deliveryPrice
         self.totalPrice = totalPrice
         self.totalItems = totalItems
-        self.items = items.map(OrderItem.init(from:)).sorted(by: { $0.id < $1.id })
+        self.items = items.map(OrderItem.init(from:)).sorted(by: {
+            $0.id < $1.id
+        })
     }
 }

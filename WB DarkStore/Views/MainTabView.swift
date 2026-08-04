@@ -12,15 +12,21 @@ struct MainTabView: View {
 
     var body: some View {
         TabView {
-            CatalogView(client: client)
-                .tabItem {
-                    Label("Каталог", systemImage: "square.grid.2x2")
-                }
+            Tab("Каталог", systemImage: "square.grid.2x2") {
+                CatalogView(client: client)
+            }
 
-            CartView(client: client)
-                .tabItem {
-                    Label("Корзина", systemImage: "cart")
-                }
+            Tab("Корзина", systemImage: "cart") {
+                CartView()
+            }
+
+            Tab("Избранное", systemImage: "heart") {
+                FavoriteView(client: client)
+            }
+
+            Tab("Поиск", systemImage: "magnifyingglass", role: .search) {
+                SearchView(client: client)
+            }
         }
     }
 }

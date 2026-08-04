@@ -15,7 +15,7 @@ struct ProductPreview: Identifiable, Hashable {
     let price: Int
     let rating: Double
     let reviewCount: Int
-    let isFavorite: Bool
+    var isFavorite: Bool
     let discount: Double?
 
     init(from dto: Components.Schemas.ProductPreview) {
@@ -56,7 +56,7 @@ struct Product: Identifiable, Hashable {
     let price: Int
     let rating: Double
     let description: String
-    let isFavorite: Bool
+    var isFavorite: Bool
     let discount: Double?
     let reviews: [Review]
 
@@ -71,13 +71,5 @@ struct Product: Identifiable, Hashable {
         self.isFavorite = dto.isFavorite
         self.discount = dto.discount
         self.reviews = (dto.reviews ?? []).map(Review.init(from:))
-    }
-
-    static func == (lhs: Product, rhs: Product) -> Bool {
-        lhs.id == rhs.id
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
     }
 }

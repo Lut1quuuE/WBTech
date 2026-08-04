@@ -14,38 +14,14 @@ struct LoginView: View {
     @State private var showError: Bool = false
     
     private let authService: AuthService = ServiceLocator.shared.resolve()
-
+    
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-
-            VStack(spacing: 8) {
-                Text("WB DarkStore")
-                    .font(DSTypography.title)
-                    .foregroundColor(DSColors.text)
-
-                Text("Войдите чтобы продолжить")
-                    .font(DSTypography.body)
-                    .foregroundColor(DSColors.secondaryText)
-            }
-
+            header
             Spacer()
-
-            VStack(spacing: 16) {
-                DSTextField(placeholder: "Email", text: $email)
-                DSTextField(placeholder: "Пароль", text: $password)
-            }
-            .padding(.horizontal, 24)
-
-            DSButton(title: "Войти", style: .primary) {
-                guard !email.isEmpty, !password.isEmpty else {
-                    showError = true
-                    return
-                }
-                authService.login(token: Self.apiToken)
-            }
-            .padding(.horizontal, 24)
-
+            fields
+            loginButton
             Spacer()
         }
         .background(DSColors.background)
@@ -55,12 +31,39 @@ struct LoginView: View {
             Text("Введите email и пароль")
         }
     }
-
+    
+    private var header: some View {
+        VStack(spacing: 8) {
+            Text("WB DarkStore")
+                .font(DSTypography.title)
+                .foregroundColor(DSColors.text)
+            
+            Text("Войдите чтобы продолжить")
+                .font(DSTypography.body)
+                .foregroundColor(DSColors.secondaryText)
+        }
+    }
+    
+    private var fields: some View {
+        VStack(spacing: 16) {
+            DSTextField(placeholder: "Email", text: $email)
+            DSTextField(placeholder: "Пароль", text: $password)
+        }
+        .padding(.horizontal, 24)
+    }
+    
+    private var loginButton: some View {
+        DSButton(title: "Войти", style: .primary) {
+            guard !email.isEmpty, !password.isEmpty else {
+                showError = true
+                return
+            }
+            authService.login(token: Self.apiToken)
+        }
+        .padding(.horizontal, 24)
+    }
+    
     private static var apiToken: String {
         KeychainService.loadToken() ?? ""
     }
-}
-
-#Preview {
-    LoginView()
 }

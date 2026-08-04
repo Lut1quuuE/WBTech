@@ -9,13 +9,16 @@ import SwiftUI
 
 @main
 struct WB_DarkStoreApp: App {
+    private let client: Client?
     init() {
+        let client = try? APIClientFactory.makeClient(token: Self.apiToken)
+        self.client = client
         setupServices()
     }
 
     var body: some Scene {
         WindowGroup {
-            if let client = try? APIClientFactory.makeClient(token: Self.apiToken) {
+            if let client {
                 ContentView()
                     .environment(\.apiClient, client)
             }
@@ -30,6 +33,13 @@ struct WB_DarkStoreApp: App {
         ServiceLocator.shared.register(service: authService)
         ServiceLocator.shared.register(service: Router())
         ServiceLocator.shared.register(service: UserService())
+
+        if let client {
+            let cartService = CartService(client: client)
+            ServiceLocator.shared.register(service: cartService)
+            Task { await cartService.loadCart() }
+            ServiceLocator.shared.register(service: FavouritesService(client: client))
+        }
     }
 
     private static var apiToken: String {

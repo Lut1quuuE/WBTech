@@ -5,21 +5,21 @@
 //  Created by Ramazan Nazaev on 18.07.2026.
 //
 
-import SwiftUI
 import DesignSystem
+import SwiftUI
 
 struct ProductDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var productsService: ProductsService
-    @State private var cartService: CartService
+    private let cartService: CartService = ServiceLocator.shared.resolve()
     let productId: String
+    private let favouritesService: FavouritesService = ServiceLocator.shared.resolve()
     
     init(client: Client, productId: String) {
         self.productId = productId
         _productsService = State(initialValue: ProductsService(client: client))
-        _cartService = State(initialValue: CartService(client: client))
     }
-    
+
     var body: some View {
         ScrollView {
             if let product = productsService.selectedProduct {
@@ -27,9 +27,14 @@ struct ProductDetailView: View {
                     image(for: product)
                     detailsSection(for: product)
                 }
-            } else {
+            } else if productsService.isLoadingProduct {
                 ProgressView()
                     .padding(.top, 100)
+            } else if productsService.error != nil {
+                DSErrorView {
+                    Task { await productsService.loadProduct(id: productId) }
+                }
+                .padding(.top, 100)
             }
         }
         .overlay(alignment: .topTrailing) {
@@ -39,34 +44,55 @@ struct ProductDetailView: View {
             await productsService.loadProduct(id: productId)
         }
     }
-    
+
     private func image(for product: Product) -> some View {
-        AsyncImage(url: URL(string: product.image)) { image in
-            image
-                .resizable()
-                .scaledToFill()
-        } placeholder: {
+        DSRemoteImage(url: URL(string: product.image)) {
             DSColors.secondaryBackground
         }
         .frame(maxWidth: .infinity, minHeight: 300, maxHeight: 300)
         .clipped()
     }
-    
+
     private func detailsSection(for product: Product) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             header(for: product)
             ratingRow(for: product)
-            
+
             Text(product.description)
                 .font(DSTypography.body)
                 .foregroundColor(DSColors.secondaryText)
-            
-            DSButton(title: "В корзину", style: .primary) {
-                Task { await cartService.addItem(id: product.id) }
-            }
+
+            cartControl(for: product)
             .padding(.top, 8)
         }
         .padding(16)
+    }
+    
+    @ViewBuilder
+    private func cartControl(for product: Product) -> some View {
+        if cartService.quantity(for: product.id) > 0 {
+            DSStepper(
+                quantity: Binding(
+                    get: { cartService.quantity(for: product.id) },
+                    set: { newValue in
+                        let current = cartService.quantity(for: product.id)
+                        if newValue > current {
+                            Task { await cartService.addItem(id: product.id) }
+                        } else if newValue < current {
+                            Task { await cartService.removeItem(id: product.id) }
+                        }
+                    }
+                ),
+                onRemove: {
+                    Task { await cartService.removeItem(id: product.id) }
+                }
+            )
+            .frame(maxWidth: .infinity, alignment: .center)
+        } else {
+            DSButton(title: "В корзину", style: .primary) {
+                Task { await cartService.addItem(id: product.id) }
+            }
+        }
     }
     
     private func header(for product: Product) -> some View {
@@ -85,20 +111,30 @@ struct ProductDetailView: View {
             }
             
             Spacer()
-            
-            Image(systemName: product.isFavorite ? "heart.fill" : "heart")
-                .foregroundColor(product.isFavorite ? DSColors.favorite : DSColors.secondaryText)
-                .padding(10)
-                .background(DSColors.secondaryBackground, in: Circle())
+            Button {
+                Task { await favouritesService.toggle(id: product.id) }
+            } label: {
+                Image(systemName: favouritesService.isFavourite(product.id) ? "heart.fill" : "heart")
+                    .foregroundColor(
+                        favouritesService.isFavourite(product.id)
+                            ? DSColors.favorite : DSColors.secondaryText
+                    )
+                    .padding(10)
+                    .background(DSColors.secondaryBackground, in: Circle())
+            }
+            .buttonStyle(.plain)
         }
     }
-    
+
     private func ratingRow(for product: Product) -> some View {
         HStack(spacing: 4) {
             ForEach(0..<5) { i in
-                Image(systemName: i < Int(product.rating.rounded()) ? "star.fill" : "star")
-                    .foregroundColor(.yellow)
-                    .font(.system(size: 14))
+                Image(
+                    systemName: i < Int(product.rating.rounded())
+                        ? "star.fill" : "star"
+                )
+                .foregroundColor(.yellow)
+                .font(.system(size: 14))
             }
             Text("\(product.reviews.count) отзывов")
                 .font(DSTypography.caption)
@@ -108,7 +144,7 @@ struct ProductDetailView: View {
                 .foregroundColor(DSColors.secondaryText)
         }
     }
-    
+
     private var closeButton: some View {
         Button {
             dismiss()

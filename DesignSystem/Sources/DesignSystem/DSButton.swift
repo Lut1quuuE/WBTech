@@ -17,13 +17,20 @@ public enum DSButtonStyle {
 public struct DSButton: View {
     let title: String
     let style: DSButtonStyle
+    let isEnabled: Bool
     let action: () -> Void
     
-    public init(title: String, style: DSButtonStyle, action: @escaping () -> Void) {
-            self.title = title
-            self.style = style
-            self.action = action
-        }
+    public init(
+        title: String,
+        style: DSButtonStyle,
+        isEnabled: Bool = true,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.style = style
+        self.isEnabled = isEnabled
+        self.action = action
+    }
 
     public var body: some View {
         Button(action: action) {
@@ -35,6 +42,8 @@ public struct DSButton: View {
                 .background(background)
                 .cornerRadius(12)
         }
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.4)
     }
 
     @ViewBuilder

@@ -5,8 +5,8 @@
 //  Created by Ramazan Nazaev on 05.07.2026.
 //
 
-import SwiftUI
 import OpenAPIRuntime
+import SwiftUI
 
 private struct APIClientKey: EnvironmentKey {
     static let defaultValue: Client? = nil

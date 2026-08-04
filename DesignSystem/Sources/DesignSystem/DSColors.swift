@@ -29,6 +29,9 @@ public struct DSColors {
     public static let secondaryBackground = Color(.secondarySystemBackground)
 
     public static let text = Color(.label)
+    
+    public static let buttonText = Color(.white)
+    
     public static let secondaryText = Color(.secondaryLabel)
 
     public static let favorite = Color(hex: "FF3CAC")

@@ -5,63 +5,67 @@
 //  Created by Ramazan Nazaev on 02.07.2026.
 //
 
-import SwiftUI
 import DesignSystem
+import SwiftUI
 
 struct ProductCard: View {
     let product: ProductPreview
     let width: CGFloat
-    let onAddToCart: () -> Void
-    
+    private let favouritesService: FavouritesService = ServiceLocator.shared.resolve()
+
+    private let cartService: CartService = ServiceLocator.shared.resolve()
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             imageSection
             priceText
             nameText
             ratingRow
-            addToCartButton
+            cartControl
         }
         .frame(width: width, alignment: .leading)
     }
-    
+
     private var imageSection: some View {
         ZStack(alignment: .topTrailing) {
-            AsyncImage(url: URL(string: product.image)) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: width, height: 256)
-                    .clipped()
-            } placeholder: {
+            DSRemoteImage(url: URL(string: product.image)) {
                 DSColors.secondaryBackground
-                    .frame(width: width, height: 256)
             }
+            .frame(width: width, height: 256)
+            .clipped()
             favoriteIcon
         }
         .frame(width: width, height: 256)
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
-    
+
     private var favoriteIcon: some View {
-        Image(systemName: product.isFavorite ? "heart.fill" : "heart")
-            .foregroundColor(product.isFavorite ? DSColors.favorite : .white)
-            .padding(8)
-            .background(.ultraThinMaterial, in: Circle())
-            .padding(6)
+        Button {
+            Task { await favouritesService.toggle(id: product.id) }
+        } label: {
+            Image(systemName: favouritesService.isFavourite(product.id) ? "heart.fill" : "heart")
+                .foregroundColor(
+                    favouritesService.isFavourite(product.id) ? DSColors.favorite : .white
+                )
+                .padding(8)
+                .background(.ultraThinMaterial, in: Circle())
+                .padding(6)
+        }
+        .buttonStyle(.plain)
     }
-    
+
     private var priceText: some View {
         Text("\(product.price) ₽")
             .font(DSTypography.headline)
     }
-    
+
     private var nameText: some View {
         Text("\(product.name)  \(Int(product.weight))г")
             .font(DSTypography.caption)
             .foregroundColor(DSColors.secondaryText)
             .lineLimit(1)
     }
-    
+
     private var ratingRow: some View {
         HStack(spacing: 4) {
             Image(systemName: "star.fill")
@@ -75,16 +79,40 @@ struct ProductCard: View {
         .font(DSTypography.caption)
         .foregroundColor(DSColors.secondaryText)
     }
-    
-    private var addToCartButton: some View {
-        Button(action: onAddToCart) {
-            Text("В корзину")
-                .font(DSTypography.caption)
-                .foregroundColor(DSColors.text)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(DSColors.favorite.opacity(0.15))
-                .clipShape(Capsule())
+
+    @ViewBuilder
+    private var cartControl: some View {
+        if cartService.quantity(for: product.id) > 0 {
+            DSStepper(
+                quantity: Binding(
+                    get: { cartService.quantity(for: product.id) },
+                    set: { newValue in
+                        let current = cartService.quantity(for: product.id)
+                        if newValue > current {
+                            Task { await cartService.addItem(id: product.id) }
+                        } else if newValue < current {
+                            Task {
+                                await cartService.removeItem(id: product.id)
+                            }
+                        }
+                    }
+                ),
+                onRemove: {
+                    Task { await cartService.removeItem(id: product.id) }
+                }
+            )
+        } else {
+            Button {
+                Task { await cartService.addItem(id: product.id) }
+            } label: {
+                Text("В корзину")
+                    .font(DSTypography.body)
+                    .foregroundColor(DSColors.text)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(DSColors.favorite.opacity(0.15))
+                    .clipShape(Capsule())
+            }
         }
     }
 }

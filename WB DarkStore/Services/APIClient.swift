@@ -13,8 +13,11 @@ enum APIClientFactory {
     static func makeClient(token: String) throws -> Client {
         try Client(
             serverURL: Servers.server1(),
+            configuration: .init(
+                dateTranscoder: FlexibleISO8601DateTranscoder()
+            ),
             transport: URLSessionTransport(),
-            middlewares: [AuthMiddleware(token: token)]
+            middlewares: [AuthMiddleware(token: token), LoggingMiddleware()]
         )
     }
 }

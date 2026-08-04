@@ -255,6 +255,40 @@ paths:
           description: Не авторизован
         "404":
           description: Не найден
+  /products/{id}/favourite:
+    post:
+      operationId: addProductToFavourites
+      summary: Добавить товар в избранное
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Товар добавлен
+        "401":
+          description: Не авторизован
+        "404":
+          description: Товар не найден
+    delete:
+      operationId: removeProductFromFavourites
+      tags: [Товары]
+      summary: Удалить товар из избранного
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Товар удалён
+        "401":
+          description: Не авторизован
+        "404":
+          description: Товар не найден
 
   # ───────────────────────────────
   # CART

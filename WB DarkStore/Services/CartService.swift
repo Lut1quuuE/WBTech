@@ -5,7 +5,6 @@
 //  Created by Ramazan Nazaev on 19.07.2026.
 //
 
-
 import Foundation
 import Observation
 
@@ -20,7 +19,7 @@ final class CartService {
     init(client: Client) {
         self.client = client
     }
-
+    
     func loadCart() async {
         isLoading = true
         error = nil
@@ -65,5 +64,9 @@ final class CartService {
         } catch {
             self.error = error
         }
+    }
+    
+    func quantity(for productId: String) -> Int {
+        cart?.items.first(where: { $0.id == productId })?.quantity ?? 0
     }
 }
