@@ -25,8 +25,9 @@ final class ProductsService {
 
     private(set) var selectedProduct: Product?
     private(set) var isLoadingProduct = false
-    
-    private let favouritesService: FavouritesService = ServiceLocator.shared.resolve()
+
+    private let favouritesService: FavouritesService = ServiceLocator.shared
+        .resolve()
 
     init(client: Client) {
         self.client = client
@@ -63,6 +64,7 @@ final class ProductsService {
             self.error = error
         }
     }
+
     func loadProduct(id: String) async {
         isLoadingProduct = true
         error = nil
@@ -91,6 +93,40 @@ final class ProductsService {
                 print("Underlying: \(clientError.underlyingError)")
             }
             self.error = error
+        }
+    }
+
+    func addReview(productId: String, rating: Int, content: String) async
+        -> Bool
+    {
+        error = nil
+
+        do {
+            let response = try await client.addProductReview(
+                path: .init(id: productId),
+                body: .json(.init(rating: rating, content: content, images: []))
+            )
+
+            switch response {
+            case .ok:
+                await loadProduct(id: productId)
+                return true
+            case .badRequest:
+                error = APIError.unexpected
+                return false
+            case .unauthorized:
+                error = APIError.unauthorized
+                return false
+            case .notFound:
+                error = APIError.notFound
+                return false
+            case .undocumented:
+                error = APIError.unexpected
+                return false
+            }
+        } catch {
+            self.error = error
+            return false
         }
     }
 }

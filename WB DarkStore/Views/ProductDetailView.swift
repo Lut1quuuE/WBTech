@@ -11,10 +11,13 @@ import SwiftUI
 struct ProductDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var productsService: ProductsService
-    private let cartService: CartService = ServiceLocator.shared.resolve()
+    @State private var areReviewsPresented = false
     let productId: String
-    private let favouritesService: FavouritesService = ServiceLocator.shared.resolve()
-    
+
+    private let cartService: CartService = ServiceLocator.shared.resolve()
+    private let favouritesService: FavouritesService = ServiceLocator.shared
+        .resolve()
+
     init(client: Client, productId: String) {
         self.productId = productId
         _productsService = State(initialValue: ProductsService(client: client))
@@ -43,6 +46,14 @@ struct ProductDetailView: View {
         .task {
             await productsService.loadProduct(id: productId)
         }
+        .sheet(isPresented: $areReviewsPresented) {
+            if let product = productsService.selectedProduct {
+                ReviewsView(
+                    productsService: productsService,
+                    productId: productId
+                )
+            }
+        }
     }
 
     private func image(for product: Product) -> some View {
@@ -63,11 +74,11 @@ struct ProductDetailView: View {
                 .foregroundColor(DSColors.secondaryText)
 
             cartControl(for: product)
-            .padding(.top, 8)
+                .padding(.top, 8)
         }
         .padding(16)
     }
-    
+
     @ViewBuilder
     private func cartControl(for product: Product) -> some View {
         if cartService.quantity(for: product.id) > 0 {
@@ -79,7 +90,9 @@ struct ProductDetailView: View {
                         if newValue > current {
                             Task { await cartService.addItem(id: product.id) }
                         } else if newValue < current {
-                            Task { await cartService.removeItem(id: product.id) }
+                            Task {
+                                await cartService.removeItem(id: product.id)
+                            }
                         }
                     }
                 ),
@@ -94,13 +107,13 @@ struct ProductDetailView: View {
             }
         }
     }
-    
+
     private func header(for product: Product) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(product.price) ₽")
                     .font(DSTypography.title)
-                
+
                 HStack(spacing: 4) {
                     Text(product.name)
                         .font(DSTypography.body)
@@ -109,39 +122,40 @@ struct ProductDetailView: View {
                         .foregroundColor(DSColors.secondaryText)
                 }
             }
-            
+
             Spacer()
             Button {
                 Task { await favouritesService.toggle(id: product.id) }
             } label: {
-                Image(systemName: favouritesService.isFavourite(product.id) ? "heart.fill" : "heart")
-                    .foregroundColor(
-                        favouritesService.isFavourite(product.id)
-                            ? DSColors.favorite : DSColors.secondaryText
-                    )
-                    .padding(10)
-                    .background(DSColors.secondaryBackground, in: Circle())
+                Image(
+                    systemName: favouritesService.isFavourite(product.id)
+                        ? "heart.fill" : "heart"
+                )
+                .foregroundColor(
+                    favouritesService.isFavourite(product.id)
+                        ? DSColors.favorite : DSColors.secondaryText
+                )
+                .padding(10)
+                .background(DSColors.secondaryBackground, in: Circle())
             }
             .buttonStyle(.plain)
         }
     }
 
     private func ratingRow(for product: Product) -> some View {
-        HStack(spacing: 4) {
-            ForEach(0..<5) { i in
-                Image(
-                    systemName: i < Int(product.rating.rounded())
-                        ? "star.fill" : "star"
-                )
-                .foregroundColor(.yellow)
-                .font(.system(size: 14))
+        Button {
+            areReviewsPresented = true
+        } label: {
+            HStack(spacing: 4) {
+                DSRatingStars(rating: product.rating)
+
+                Text("\(product.reviews.count) отзывов")
+                    .font(DSTypography.caption)
+                    .foregroundColor(DSColors.secondaryText)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10))
+                    .foregroundColor(DSColors.secondaryText)
             }
-            Text("\(product.reviews.count) отзывов")
-                .font(DSTypography.caption)
-                .foregroundColor(DSColors.secondaryText)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 10))
-                .foregroundColor(DSColors.secondaryText)
         }
     }
 

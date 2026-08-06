@@ -17,7 +17,7 @@ enum APIClientFactory {
                 dateTranscoder: FlexibleISO8601DateTranscoder()
             ),
             transport: URLSessionTransport(),
-            middlewares: [AuthMiddleware(token: token), LoggingMiddleware()]
+            middlewares: [AuthMiddleware(token: token)] //, LoggingMiddleware()
         )
     }
 }

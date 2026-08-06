@@ -289,6 +289,42 @@ paths:
           description: Не авторизован
         "404":
           description: Товар не найден
+  /products/{id}/reviews:
+    post:
+      operationId: addProductReview
+      summary: Добавить отзыв к товару
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating, content, images]
+              properties:
+                rating:
+                  type: integer
+                content:
+                  type: string
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: uri
+      responses:
+        "200":
+          description: Отзыв добавлен
+        "400":
+          description: Ошибка валидации
+        "401":
+          description: Не авторизован
+        "404":
+          description: Товар не найден
 
   # ───────────────────────────────
   # CART
