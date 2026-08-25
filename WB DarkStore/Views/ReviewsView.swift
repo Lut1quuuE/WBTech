@@ -45,13 +45,8 @@ struct ReviewsView: View {
 
             Spacer()
 
-            Button {
+            DSIconButton(systemImage: "xmark") {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .padding(12)
-                    .background(.ultraThinMaterial)
-                    .clipShape(Circle())
             }
             .padding(12)
         }

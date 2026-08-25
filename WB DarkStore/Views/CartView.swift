@@ -9,8 +9,18 @@ import DesignSystem
 import SwiftUI
 
 struct CartView: View {
+    @State private var isAddressesPresented = false
+    @State private var selectedAddress: SavedAddress?
+    @State private var isAddressPickerPresented = false
+    @State private var paymentMethod: PaymentMethod = .card
+    @State private var isOrderSuccessPresented = false
+    
     private let cartService: CartService = ServiceLocator.shared.resolve()
     private let authService: AuthService = ServiceLocator.shared.resolve()
+    private let addressesService: AddressesService = ServiceLocator.shared.resolve()
+    private let ordersService: OrdersService = ServiceLocator.shared.resolve()
+    
+    
     private var totalItemsCount: Int {
         cartService.cart?.items.reduce(0) { $0 + $1.quantity } ?? 0
     }
@@ -23,7 +33,10 @@ struct CartView: View {
     private var totalPrice: Int {
         itemsPrice + deliveryPrice
     }
-
+    private var effectiveAddress: SavedAddress? {
+        selectedAddress ?? addressesService.addresses.first
+    }
+    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -36,11 +49,19 @@ struct CartView: View {
             .task {
                 await cartService.loadCart()
             }
+            .task {
+                await addressesService.loadAddresses()
+            }
             .safeAreaInset(edge: .bottom) {
                 if totalItemsCount > 0 {
                     checkoutBar
                 }
             }
+            .fullScreenCover(isPresented: $isOrderSuccessPresented) {
+                        OrderSuccessView()
+                    }
+            .sheet(isPresented: $isAddressesPresented) { AddressesView() }
+            
         }
 
     }
@@ -54,6 +75,12 @@ struct CartView: View {
                 .foregroundColor(DSColors.secondaryText)
 
             Spacer()
+
+            Button {
+                isAddressesPresented = true
+            } label: {
+                Image(systemName: "mappin.and.ellipse")
+            }
 
             Button {
                 authService.logout()
@@ -71,6 +98,8 @@ struct CartView: View {
         if let cart = cartService.cart, !cart.items.isEmpty {
             subtitle(for: cart)
             itemList(for: cart)
+            addressSection
+            paymentMethodSection
             summary
         } else if cartService.isLoading {
             ProgressView()
@@ -159,12 +188,75 @@ struct CartView: View {
         DSButton(
             title: "Оформить заказ · \(totalPrice) ₽",
             style: .primary,
-            isEnabled: totalItemsCount > 0
+            isEnabled: totalItemsCount > 0 && effectiveAddress != nil && !ordersService.isCreatingOrder
         ) {
+            placeOrder()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(.regularMaterial)
+    }
+    
+    private func placeOrder() {
+        guard let address = effectiveAddress else { return }
+        Task {
+            let success = await ordersService.createOrder(
+                addressID: address.id,
+                paymentMethod: paymentMethod.rawValue
+            )
+            if success {
+                await cartService.loadCart()
+                isOrderSuccessPresented = true
+            }
+        }
+    }
+    
+    private var addressSection: some View {
+        Button {
+            isAddressPickerPresented = true
+        } label: {
+            HStack {
+                Image(systemName: "mappin.and.ellipse")
+                    .foregroundColor(DSColors.secondaryText)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Адрес доставки")
+                        .font(DSTypography.caption)
+                        .foregroundColor(DSColors.secondaryText)
+                    Text(effectiveAddress?.addressLine ?? "Выбрать адрес")
+                        .font(DSTypography.body)
+                        .foregroundColor(DSColors.text)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12))
+                    .foregroundColor(DSColors.secondaryText)
+            }
+            .padding(12)
+            .background(DSColors.secondaryBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $isAddressPickerPresented) {
+            AddressesView { address in
+                selectedAddress = address
+            }
+        }
+    }
+
+    private var paymentMethodSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Способ оплаты")
+                .font(DSTypography.caption)
+                .foregroundColor(DSColors.secondaryText)
+
+            Picker("Способ оплаты", selection: $paymentMethod) {
+                ForEach(PaymentMethod.allCases) { method in
+                    Text(method.title).tag(method)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
     }
 }
 

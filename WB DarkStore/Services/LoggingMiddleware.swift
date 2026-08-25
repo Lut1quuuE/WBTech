@@ -18,15 +18,28 @@ struct LoggingMiddleware: ClientMiddleware {
         operationID: String,
         next: @concurrent @Sendable (HTTPTypes.HTTPRequest, OpenAPIRuntime.HTTPBody?, URL) async throws -> (HTTPTypes.HTTPResponse, OpenAPIRuntime.HTTPBody?)
     ) async throws -> (HTTPTypes.HTTPResponse, OpenAPIRuntime.HTTPBody?) {
-        let (response, responseBody) = try await next(request, body, baseURL)
-        
+        print("→ REQUEST [\(operationID)] \(request.method) \(request.path ?? "")")
+
+        var outgoingBody = body
+        if let body {
+            let bodyData = try await Data(collecting: body, upTo: .max)
+            if let bodyString = String(data: bodyData, encoding: .utf8) {
+                print("→ REQUEST BODY [\(operationID)]: \(bodyString)")
+            }
+            outgoingBody = HTTPBody(bodyData)
+        }
+
+        let (response, responseBody) = try await next(request, outgoingBody, baseURL)
+
+        print("← RESPONSE [\(operationID)] status: \(response.status.code)")
+
         guard let responseBody else {
             return (response, responseBody)
         }
-        
+
         let bodyData = try await Data(collecting: responseBody, upTo: .max)
         if let bodyString = String(data: bodyData, encoding: .utf8) {
-            print("RAW RESPONSE BODY [\(operationID)]: \(bodyString)")
+            print("← RESPONSE BODY [\(operationID)]: \(bodyString)")
         }
 
         return (response, HTTPBody(bodyData))

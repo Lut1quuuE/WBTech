@@ -10,7 +10,6 @@ import SwiftUI
 
 struct ProductsGridView: View {
     let products: [ProductPreview]
-    let client: Client
 
     @State private var selectedProduct: ProductID?
 
@@ -52,7 +51,7 @@ struct ProductsGridView: View {
             }
         }
         .sheet(item: $selectedProduct) { product in
-            ProductDetailView(client: client, productId: product.id)
+            ProductDetailView(productId: product.id)
         }
     }
 }

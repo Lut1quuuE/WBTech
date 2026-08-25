@@ -12,7 +12,8 @@ import Observation
 @Observable
 final class FavouritesService {
     private let client: Client
-
+    private let alertService: AlertService = ServiceLocator.shared.resolve()
+    
     private(set) var favouriteIds: Set<String> = []
     private(set) var error: Error?
 
@@ -64,6 +65,7 @@ final class FavouritesService {
                 favouriteIds.remove(id)
             }
             self.error = error
+            alertService.show(error.userMessage)
         }
     }
 }

@@ -49,14 +49,8 @@ struct ReviewFormView: View {
 
             Spacer()
 
-            Button {
+            DSIconButton(systemImage: "xmark", tint: DSColors.secondaryText) {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .foregroundColor(DSColors.secondaryText)
-                    .padding(12)
-                    .background(.ultraThinMaterial)
-                    .clipShape(Circle())
             }
         }
     }

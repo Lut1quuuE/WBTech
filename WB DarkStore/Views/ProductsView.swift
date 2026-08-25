@@ -13,20 +13,12 @@ struct ProductID: Identifiable {
 }
 
 struct ProductsView: View {
-    @State private var productsService: ProductsService
+    @State private var productsService = ProductsService()
     let category: Category
-    let client: Client
-
-    init(client: Client, category: Category) {
-        self.client = client
-        self.category = category
-        _productsService = State(initialValue: ProductsService(client: client))
-    }
 
     var body: some View {
         ProductsGridView(
-            products: productsService.products,
-            client: client
+            products: productsService.products
         )
         .navigationTitle(category.name)
         .task {

@@ -10,17 +10,17 @@ import SwiftUI
 
 struct ProductDetailView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var productsService: ProductsService
     @State private var areReviewsPresented = false
-    let productId: String
 
+    let productId: String
+    private var productsService: ProductsService = ServiceLocator.shared
+        .resolve()
     private let cartService: CartService = ServiceLocator.shared.resolve()
     private let favouritesService: FavouritesService = ServiceLocator.shared
         .resolve()
 
-    init(client: Client, productId: String) {
+    init(productId: String) {
         self.productId = productId
-        _productsService = State(initialValue: ProductsService(client: client))
     }
 
     var body: some View {
@@ -160,13 +160,8 @@ struct ProductDetailView: View {
     }
 
     private var closeButton: some View {
-        Button {
+        DSIconButton(systemImage: "xmark") {
             dismiss()
-        } label: {
-            Image(systemName: "xmark")
-                .padding(12)
-                .background(.ultraThinMaterial)
-                .clipShape(Circle())
         }
         .padding(16)
     }

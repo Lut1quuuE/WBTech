@@ -16,8 +16,8 @@ final class CategoriesService {
     private(set) var isLoading = false
     private(set) var error: Error?
 
-    init(client: Client) {
-        self.client = client
+    init() {
+        self.client = ServiceLocator.shared.resolve()
     }
 
     func loadCategories() async {

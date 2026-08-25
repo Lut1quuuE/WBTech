@@ -139,7 +139,28 @@ components:
           type: string
         comment:
           type: string
-
+    
+    AddressWithID:
+      type: object
+      required: [id, addressLine, coordinates]
+      properties:
+        id:
+          type: string
+        coordinates:
+          type: array
+          items:
+            type: number
+        addressLine:
+          type: string
+        floor:
+          type: string
+        entrance:
+          type: string
+        intercomCode:
+          type: string
+        comment:
+          type: string
+              
     Order:
       type: object
       required: [id, status, address, orderPrice, deliveryPrice, totalPrice, totalItems, items]
@@ -453,3 +474,83 @@ paths:
           description: Ошибка валидации
         "401":
           description: Не авторизован
+          
+  # ───────────────────────────────
+  # ADDRESSES
+  # ───────────────────────────────
+
+  /addresses:
+    get:
+      operationId: getAddresses
+      summary: Список адресов пользователя
+      responses:
+        "200":
+          description: Адреса
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AddressWithID"
+        "401":
+          description: Не авторизован
+
+    post:
+      operationId: createAddress
+      summary: Добавить новый адрес
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Address"
+      responses:
+        "200":
+          description: Адрес добавлен
+        "400":
+          description: Ошибка валидации
+        "401":
+          description: Не авторизован
+
+  /addresses/{id}:
+    put:
+      operationId: updateAddress
+      summary: Обновить адрес
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Address"
+      responses:
+        "200":
+          description: Адрес обновлен
+        "400":
+          description: Ошибка валидации
+        "401":
+          description: Не авторизован
+        "404":
+          description: Адрес не найден
+
+    delete:
+      operationId: deleteAddress
+      summary: Удалить адрес
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Адрес удален
+        "401":
+          description: Не авторизован
+        "404":
+          description: Адрес не найден

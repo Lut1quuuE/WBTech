@@ -8,12 +8,10 @@
 import SwiftUI
 
 struct MainTabView: View {
-    let client: Client
-
     var body: some View {
         TabView {
             Tab("Каталог", systemImage: "square.grid.2x2") {
-                CatalogView(client: client)
+                CatalogView()
             }
 
             Tab("Корзина", systemImage: "cart") {
@@ -21,11 +19,11 @@ struct MainTabView: View {
             }
 
             Tab("Избранное", systemImage: "heart") {
-                FavoriteView(client: client)
+                FavoriteView()
             }
 
             Tab("Поиск", systemImage: "magnifyingglass", role: .search) {
-                SearchView(client: client)
+                SearchView()
             }
         }
     }

@@ -10,14 +10,8 @@ import DesignSystem
 import SwiftUI
 
 struct SearchView: View {
-    let client: Client
-    @State private var productsService: ProductsService
+    private var productsService: ProductsService = ServiceLocator.shared.resolve()
     @State private var query: String = ""
-
-    init(client: Client) {
-        self.client = client
-        _productsService = State(initialValue: ProductsService(client: client))
-    }
 
     private var trimmedQuery: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -70,8 +64,7 @@ struct SearchView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ProductsGridView(
-                products: results,
-                client: client
+                products: results
             )
         }
     }

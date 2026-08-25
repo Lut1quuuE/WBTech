@@ -9,15 +9,8 @@ import DesignSystem
 import SwiftUI
 
 struct CatalogView: View {
-    @Environment(\.apiClient) private var client
-    @State private var categoriesService: CategoriesService
+    @State private var categoriesService = CategoriesService()
     private let router: Router = ServiceLocator.shared.resolve()
-
-    init(client: Client) {
-        _categoriesService = State(
-            initialValue: CategoriesService(client: client)
-        )
-    }
 
     var body: some View {
         NavigationStack(
@@ -67,9 +60,7 @@ struct CatalogView: View {
     private func destination(route: Route) -> some View {
         switch route {
         case .products(let category):
-            if let client {
-                ProductsView(client: client, category: category)
-            }
+                ProductsView(category: category)
         default:
             EmptyView()
         }

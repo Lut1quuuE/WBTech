@@ -25,6 +25,20 @@ struct Address: Hashable {
     }
 }
 
+enum PaymentMethod: String, CaseIterable, Identifiable {
+    case card
+    case cash
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .card: "Картой"
+        case .cash: "Наличными"
+        }
+    }
+}
+
 enum OrderStatus: String, Hashable {
     case active
     case completed
@@ -51,5 +65,58 @@ struct Order: Identifiable, Hashable {
         self.totalPrice = dto.totalPrice
         self.totalItems = dto.totalItems
         self.items = dto.items.map(OrderItem.init(from:))
+    }
+}
+
+struct SavedAddress: Identifiable, Hashable {
+    let id: String
+    let coordinates: [Double]
+    let addressLine: String
+    let floor: String?
+    let entrance: String?
+    let intercomCode: String?
+    let comment: String?
+
+    init(from dto: Components.Schemas.AddressWithID) {
+        self.id = dto.id
+        self.coordinates = dto.coordinates
+        self.addressLine = dto.addressLine
+        self.floor = dto.floor
+        self.entrance = dto.entrance
+        self.intercomCode = dto.intercomCode
+        self.comment = dto.comment
+    }
+}
+
+struct AddressDraft {
+    var addressLine: String = ""
+    var floor: String = ""
+    var entrance: String = ""
+    var intercomCode: String = ""
+    var comment: String = ""
+
+    init() {}
+
+    init(from address: SavedAddress) {
+        addressLine = address.addressLine
+        floor = address.floor ?? ""
+        entrance = address.entrance ?? ""
+        intercomCode = address.intercomCode ?? ""
+        comment = address.comment ?? ""
+    }
+
+    var isValid: Bool {
+        !addressLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    func asInput(coordinates: [Double]) -> Components.Schemas.Address {
+        .init(
+            coordinates: coordinates,
+            addressLine: addressLine,
+            floor: floor.isEmpty ? nil : floor,
+            entrance: entrance.isEmpty ? nil : entrance,
+            intercomCode: intercomCode.isEmpty ? nil : intercomCode,
+            comment: comment.isEmpty ? nil : comment
+        )
     }
 }

@@ -17,7 +17,7 @@ enum APIError: Error {
 
 @Observable
 final class ProductsService {
-    private let client: Client
+    private let client: Client = ServiceLocator.shared.resolve()
 
     private(set) var products: [ProductPreview] = []
     private(set) var isLoading = false
@@ -28,10 +28,7 @@ final class ProductsService {
 
     private let favouritesService: FavouritesService = ServiceLocator.shared
         .resolve()
-
-    init(client: Client) {
-        self.client = client
-    }
+    private let alertService: AlertService = ServiceLocator.shared.resolve()
 
     func loadProducts(
         category: String? = nil,
@@ -68,6 +65,7 @@ final class ProductsService {
     func loadProduct(id: String) async {
         isLoadingProduct = true
         error = nil
+        selectedProduct = nil
         defer { isLoadingProduct = false }
 
         do {
@@ -112,20 +110,29 @@ final class ProductsService {
                 await loadProduct(id: productId)
                 return true
             case .badRequest:
-                error = APIError.unexpected
+                let apiError = APIError.unexpected
+                error = apiError
+                alertService.show(apiError.userMessage)
                 return false
             case .unauthorized:
-                error = APIError.unauthorized
+                let apiError = APIError.unauthorized
+                error = apiError
+                alertService.show(apiError.userMessage)
                 return false
             case .notFound:
-                error = APIError.notFound
+                let apiError = APIError.notFound
+                error = apiError
+                alertService.show(apiError.userMessage)
                 return false
             case .undocumented:
-                error = APIError.unexpected
+                let apiError = APIError.unexpected
+                error = apiError
+                alertService.show(apiError.userMessage)
                 return false
             }
         } catch {
             self.error = error
+            alertService.show(error.userMessage)
             return false
         }
     }

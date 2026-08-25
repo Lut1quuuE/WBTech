@@ -11,13 +11,19 @@ import OpenAPIURLSession
 
 enum APIClientFactory {
     static func makeClient(token: String) throws -> Client {
-        try Client(
+        var middlewares: [any ClientMiddleware] = [AuthMiddleware(token: token)]
+
+        #if DEBUG
+            middlewares.append(LoggingMiddleware())
+        #endif
+
+        return try Client(
             serverURL: Servers.server1(),
             configuration: .init(
                 dateTranscoder: FlexibleISO8601DateTranscoder()
             ),
             transport: URLSessionTransport(),
-            middlewares: [AuthMiddleware(token: token)] //, LoggingMiddleware()
+            middlewares: middlewares
         )
     }
 }

@@ -9,14 +9,7 @@ import DesignSystem
 import SwiftUI
 
 struct FavoriteView: View {
-    let client: Client
-    @State private var productsService: ProductsService
-
-    init(client: Client) {
-        self.client = client
-        _productsService = State(initialValue: ProductsService(client: client))
-    }
-    
+    private var productsService: ProductsService = ServiceLocator.shared.resolve()
     private let favouritesService: FavouritesService = ServiceLocator.shared.resolve()
 
     private var favoriteProducts: [ProductPreview] {
@@ -30,6 +23,7 @@ struct FavoriteView: View {
             content
         }
         .task {
+            guard productsService.products.isEmpty else { return }
             await productsService.loadProducts(pageSize: 100)
         }
     }
@@ -57,10 +51,7 @@ struct FavoriteView: View {
                 .foregroundColor(DSColors.secondaryText)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ProductsGridView(
-                products: favoriteProducts,
-                client: client
-            )
+            ProductsGridView(products: favoriteProducts)
         }
     }
 }
