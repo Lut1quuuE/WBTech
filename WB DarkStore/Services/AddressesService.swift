@@ -17,7 +17,16 @@ final class AddressesService {
     private(set) var addresses: [SavedAddress] = []
     private(set) var isLoading = false
     private(set) var error: Error?
+    private(set) var selectedAddressID: String?
+    
+    var currentAddress: SavedAddress? {
+        addresses.first { $0.id == selectedAddressID } ?? addresses.first
+    }
 
+    func selectAddress(_ address: SavedAddress) {
+        selectedAddressID = address.id
+    }
+    
     func loadAddresses() async {
         isLoading = true
         error = nil

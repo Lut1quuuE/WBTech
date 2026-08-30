@@ -13,7 +13,9 @@ struct AddressesView: View {
     var onSelect: ((SavedAddress) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    
     private var addressesService: AddressesService = ServiceLocator.shared.resolve()
+    
     @State private var selectedID: String?
     @State private var editingAddress: SavedAddress?
     @State private var isAddingNew = false
@@ -23,8 +25,9 @@ struct AddressesView: View {
         }
     
     private var selectedAddress: SavedAddress? {
-        addressesService.addresses.first { $0.id == selectedID }
-            ?? addressesService.addresses.first
+        addressesService.addresses.first {
+            $0.id == (selectedID ?? addressesService.selectedAddressID)
+        } ?? addressesService.addresses.first
     }
 
     var body: some View {
@@ -90,7 +93,7 @@ struct AddressesView: View {
     }
 
     private func row(for address: SavedAddress) -> some View {
-        let isSelected = (selectedID ?? addressesService.addresses.first?.id) == address.id
+        let isSelected = (selectedID ?? addressesService.selectedAddressID ?? addressesService.addresses.first?.id) == address.id
 
         return HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {

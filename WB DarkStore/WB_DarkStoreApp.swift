@@ -35,7 +35,6 @@ struct WB_DarkStoreApp: App {
         }
         ServiceLocator.shared.register(service: authService)
         ServiceLocator.shared.register(service: Router())
-        ServiceLocator.shared.register(service: UserService())
         ServiceLocator.shared.register(service: AlertService())
 
         if let client {
@@ -58,6 +57,7 @@ struct WB_DarkStoreApp: App {
             ServiceLocator.shared.register(service: AddressesService())
 
             ServiceLocator.shared.register(service: OrdersService())
+            ServiceLocator.shared.register(service: UserService())
         }
     }
 

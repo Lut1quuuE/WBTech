@@ -10,17 +10,19 @@ import SwiftUI
 
 struct CartView: View {
     @State private var isAddressesPresented = false
-    @State private var selectedAddress: SavedAddress?
     @State private var isAddressPickerPresented = false
     @State private var paymentMethod: PaymentMethod = .card
     @State private var isOrderSuccessPresented = false
-    
+
     private let cartService: CartService = ServiceLocator.shared.resolve()
-    private let authService: AuthService = ServiceLocator.shared.resolve()
-    private let addressesService: AddressesService = ServiceLocator.shared.resolve()
+    private let addressesService: AddressesService = ServiceLocator.shared
+        .resolve()
     private let ordersService: OrdersService = ServiceLocator.shared.resolve()
     
-    
+    private var effectiveAddress: SavedAddress? {
+            addressesService.currentAddress
+        }
+
     private var totalItemsCount: Int {
         cartService.cart?.items.reduce(0) { $0 + $1.quantity } ?? 0
     }
@@ -33,10 +35,7 @@ struct CartView: View {
     private var totalPrice: Int {
         itemsPrice + deliveryPrice
     }
-    private var effectiveAddress: SavedAddress? {
-        selectedAddress ?? addressesService.addresses.first
-    }
-    
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -58,10 +57,10 @@ struct CartView: View {
                 }
             }
             .fullScreenCover(isPresented: $isOrderSuccessPresented) {
-                        OrderSuccessView()
-                    }
+                OrderSuccessView()
+            }
             .sheet(isPresented: $isAddressesPresented) { AddressesView() }
-            
+
         }
 
     }
@@ -74,21 +73,17 @@ struct CartView: View {
                 .font(DSTypography.title)
                 .foregroundColor(DSColors.secondaryText)
 
+            if cartService.isLoading && cartService.cart != nil {
+                ProgressView()
+                    .padding(.leading, 4)
+            }
+
             Spacer()
 
             Button {
                 isAddressesPresented = true
             } label: {
                 Image(systemName: "mappin.and.ellipse")
-            }
-
-            Button {
-                authService.logout()
-            } label: {
-                Image(
-                    systemName: "rectangle.portrait.and.arrow.right"
-                )
-                .foregroundColor(DSColors.destructive)
             }
         }
     }
@@ -186,9 +181,12 @@ struct CartView: View {
 
     private var checkoutBar: some View {
         DSButton(
-            title: "Оформить заказ · \(totalPrice) ₽",
+            title: ordersService.isCreatingOrder
+                ? "Оформляем..."
+                : "Оформить заказ · \(totalPrice) ₽",
             style: .primary,
-            isEnabled: totalItemsCount > 0 && effectiveAddress != nil && !ordersService.isCreatingOrder
+            isEnabled: totalItemsCount > 0 && effectiveAddress != nil
+                && !ordersService.isCreatingOrder
         ) {
             placeOrder()
         }
@@ -196,7 +194,7 @@ struct CartView: View {
         .padding(.vertical, 12)
         .background(.regularMaterial)
     }
-    
+
     private func placeOrder() {
         guard let address = effectiveAddress else { return }
         Task {
@@ -210,7 +208,7 @@ struct CartView: View {
             }
         }
     }
-    
+
     private var addressSection: some View {
         Button {
             isAddressPickerPresented = true
@@ -239,7 +237,7 @@ struct CartView: View {
         .buttonStyle(.plain)
         .sheet(isPresented: $isAddressPickerPresented) {
             AddressesView { address in
-                selectedAddress = address
+                addressesService.selectAddress(address)
             }
         }
     }

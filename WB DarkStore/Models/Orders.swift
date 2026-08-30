@@ -39,9 +39,28 @@ enum PaymentMethod: String, CaseIterable, Identifiable {
     }
 }
 
-enum OrderStatus: String, Hashable {
-    case active
+enum OrderStatus: String, Hashable, CaseIterable {
+    case created
+    case processing
+    case delivering
     case completed
+    case canceled
+
+    /// Бэкенд отдаёт только "active"/"completed" — то, что не
+    /// совпало ни с одним известным статусом (в т.ч. "active"), считаю "processing"
+    init(apiRawValue: String) {
+        self = OrderStatus(rawValue: apiRawValue) ?? .processing
+    }
+
+    var title: String {
+        switch self {
+        case .created: "Заказ создан"
+        case .processing: "Собираем заказ"
+        case .delivering: "В пути"
+        case .completed: "Доставлен"
+        case .canceled: "Отменён"
+        }
+    }
 }
 
 struct Order: Identifiable, Hashable {
@@ -57,7 +76,7 @@ struct Order: Identifiable, Hashable {
 
     init(from dto: Components.Schemas.Order) {
         self.id = dto.id
-        self.status = OrderStatus(rawValue: dto.status.rawValue) ?? .active
+        self.status = OrderStatus(apiRawValue: dto.status.rawValue)
         self.deliveryDate = dto.deliveryDate
         self.address = Address(from: dto.address)
         self.orderPrice = dto.orderPrice

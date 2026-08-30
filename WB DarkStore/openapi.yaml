@@ -160,7 +160,20 @@ components:
           type: string
         comment:
           type: string
-              
+    
+    UserProfile:
+      type: object
+      required: [name, phone, birthday]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        birthday:
+          type: string
+        imageUrl:
+          type: string
+          
     Order:
       type: object
       required: [id, status, address, orderPrice, deliveryPrice, totalPrice, totalItems, items]
@@ -554,3 +567,64 @@ paths:
           description: Не авторизован
         "404":
           description: Адрес не найден
+  # ───────────────────────────────
+  # USER
+  # ───────────────────────────────
+
+  /users/me:
+    get:
+      operationId: getUserProfile
+      summary: Получить профиль текущего пользователя
+      responses:
+        "200":
+          description: Профиль пользователя
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Не авторизован
+
+    put:
+      operationId: updateUserProfile
+      summary: Обновить профиль
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, birthday, imageUri]
+              properties:
+                name:
+                  type: string
+                birthday:
+                  type: string
+                imageUri:
+                  type: string
+      responses:
+        "200":
+          description: Успешно обновлено
+        "400":
+          description: Ошибка валидации
+        "401":
+          description: Не авторизован
+
+    delete:
+      operationId: deleteUserAccount
+      summary: Удалить аккаунт
+      responses:
+        "200":
+          description: Аккаунт сброшен к настройкам по умолчанию
+        "401":
+          description: Не авторизован
+
+  /logout:
+    post:
+      operationId: logout
+      summary: Выйти из системы
+      responses:
+        "200":
+          description: Успешный выход
+        "401":
+          description: Не авторизован
