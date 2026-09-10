@@ -49,7 +49,7 @@ struct LoginView: View {
             DSTextField(placeholder: "Email", text: $email)
             DSTextField(placeholder: "Пароль", text: $password)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, DSSpacing.xl)
     }
     
     private var loginButton: some View {
@@ -60,7 +60,7 @@ struct LoginView: View {
             }
             authService.login(token: Self.apiToken)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, DSSpacing.xl)
     }
     
     private static var apiToken: String {

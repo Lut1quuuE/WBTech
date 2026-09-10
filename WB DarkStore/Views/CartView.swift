@@ -43,7 +43,7 @@ struct CartView: View {
                     header
                     content
                 }
-                .padding(16)
+                .padding(DSSpacing.l)
             }
             .task {
                 await cartService.loadCart()
@@ -75,7 +75,7 @@ struct CartView: View {
 
             if cartService.isLoading && cartService.cart != nil {
                 ProgressView()
-                    .padding(.leading, 4)
+                    .padding(.leading, DSSpacing.xs)
             }
 
             Spacer()
@@ -176,7 +176,7 @@ struct CartView: View {
                     .font(DSTypography.headline)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, DSSpacing.s)
     }
 
     private var checkoutBar: some View {
@@ -190,8 +190,8 @@ struct CartView: View {
         ) {
             placeOrder()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, DSSpacing.l)
+        .padding(.vertical, DSSpacing.m)
         .background(.regularMaterial)
     }
 
@@ -230,9 +230,9 @@ struct CartView: View {
                     .font(.system(size: 12))
                     .foregroundColor(DSColors.secondaryText)
             }
-            .padding(12)
+            .padding(DSSpacing.m)
             .background(DSColors.secondaryBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $isAddressPickerPresented) {
@@ -270,7 +270,7 @@ private struct CartItemRow: View {
                 DSColors.secondaryBackground
             }
             .frame(width: 100, height: 100)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(item.price) ₽")

@@ -36,7 +36,7 @@ struct ProductCard: View {
             favoriteIcon
         }
         .frame(width: width, height: 256)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .clipShape(RoundedRectangle(cornerRadius: DSRadius.large))
     }
 
     private var favoriteIcon: some View {
@@ -47,7 +47,8 @@ struct ProductCard: View {
                 .foregroundColor(
                     favouritesService.isFavourite(product.id) ? DSColors.favorite : .white
                 )
-                .padding(8)
+                .symbolEffect(.bounce, value: favouritesService.isFavourite(product.id))
+                .padding(DSSpacing.s)
                 .background(.ultraThinMaterial, in: Circle())
                 .padding(6)
         }
@@ -70,7 +71,7 @@ struct ProductCard: View {
         HStack(spacing: 4) {
             Image(systemName: "star.fill")
                 .font(.system(size: 10))
-                .foregroundColor(.yellow)
+                .foregroundColor(DSColors.rating)
             Text(String(format: "%.1f", product.rating))
             Image(systemName: "bubble.left.fill")
                 .font(.system(size: 10))
@@ -108,8 +109,8 @@ struct ProductCard: View {
                 Text("В корзину")
                     .font(DSTypography.body)
                     .foregroundColor(DSColors.text)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, DSSpacing.m)
+                    .padding(.vertical, DSSpacing.s)
                     .background(DSColors.favorite.opacity(0.15))
                     .clipShape(Capsule())
             }

@@ -22,7 +22,7 @@ struct OrderDetailView: View {
                 itemsSection
                 summarySection
             }
-            .padding(16)
+            .padding(DSSpacing.l)
         }
         .navigationTitle("Заказ")
         .navigationBarTitleDisplayMode(.inline)
@@ -44,16 +44,16 @@ struct OrderDetailView: View {
                     .foregroundColor(DSColors.secondaryText)
             }
         }
-        .padding(12)
+        .padding(DSSpacing.m)
         .background(DSColors.secondaryBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
     }
 
     private var statusColor: Color {
         switch order.status {
         case .created, .processing: DSColors.secondaryText
         case .delivering: DSColors.primary
-        case .completed: .green
+        case .completed: DSColors.success
         case .canceled: DSColors.destructive
         }
     }

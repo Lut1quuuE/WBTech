@@ -102,6 +102,5 @@ final class UserService {
 
     func logout() async {
         _ = try? await client.logout()
-        // выходим локально независимо от ответа сети — токен всё равно затираем
     }
 }

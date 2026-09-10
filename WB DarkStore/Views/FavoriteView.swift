@@ -31,27 +31,36 @@ struct FavoriteView: View {
     private var header: some View {
         Text("Избранное")
             .font(DSTypography.title)
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
+            .padding(.horizontal, DSSpacing.l)
+            .padding(.top, DSSpacing.l)
     }
     
     @ViewBuilder
     private var content: some View {
-        if productsService.isLoading && productsService.products.isEmpty {
-            ProgressView()
+        Group {
+            if productsService.isLoading && productsService.products.isEmpty {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity)
+            } else if productsService.error != nil && favoriteProducts.isEmpty {
+                DSErrorView {
+                    Task { await productsService.loadProducts(pageSize: 100) }
+                }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if productsService.error != nil && favoriteProducts.isEmpty {
-            DSErrorView {
-                Task { await productsService.loadProducts(pageSize: 100) }
+                .transition(.opacity)
+            } else if favoriteProducts.isEmpty {
+                Text("Пока нет избранных товаров")
+                    .font(DSTypography.body)
+                    .foregroundColor(DSColors.secondaryText)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity)
+            } else {
+                ProductsGridView(products: favoriteProducts)
+                    .transition(.opacity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if favoriteProducts.isEmpty {
-            Text("Пока нет избранных товаров")
-                .font(DSTypography.body)
-                .foregroundColor(DSColors.secondaryText)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            ProductsGridView(products: favoriteProducts)
         }
+        .animation(.easeInOut(duration: 0.25), value: productsService.isLoading)
+        .animation(.easeInOut(duration: 0.25), value: productsService.error != nil)
+        .animation(.easeInOut(duration: 0.25), value: favoriteProducts.isEmpty)
     }
 }

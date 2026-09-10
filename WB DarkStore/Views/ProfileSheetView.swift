@@ -25,7 +25,7 @@ struct ProfileSheetView: View {
                     }
                     historySection
                 }
-                .padding(16)
+                .padding(DSSpacing.l)
             }
             .task { await ordersService.loadOrders() }
             .toolbar {
@@ -101,12 +101,12 @@ struct ProfileSheetView: View {
                                 DSColors.secondaryBackground
                             }
                             .frame(width: 96, height: 96)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
                         }
                     }
                 }
             }
-            .padding(12)
+            .padding(DSSpacing.m)
             .background(DSColors.primary.opacity(0.08))
             .clipShape(RoundedRectangle(cornerRadius: 16))
         }
@@ -200,8 +200,8 @@ private struct OrderHistoryRow: View {
                 }
             }
         }
-        .padding(12)
+        .padding(DSSpacing.m)
         .background(DSColors.secondaryBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
     }
 }

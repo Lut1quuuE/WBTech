@@ -28,6 +28,6 @@ public struct DSErrorView: View {
                 .font(DSTypography.body)
                 .foregroundColor(DSColors.primary)
         }
-        .padding(24)
+        .padding(DSSpacing.xl)
     }
 }

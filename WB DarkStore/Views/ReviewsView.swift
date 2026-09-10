@@ -8,12 +8,31 @@
 import DesignSystem
 import SwiftUI
 
+private enum ReviewSortOption: String, CaseIterable, Identifiable {
+    case newest
+    case oldest
+    case highestRating
+    case lowestRating
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .newest: "Сначала новые"
+        case .oldest: "Сначала старые"
+        case .highestRating: "Сначала высокий рейтинг"
+        case .lowestRating: "Сначала низкий рейтинг"
+        }
+    }
+}
+
 struct ReviewsView: View {
     @Environment(\.dismiss) private var dismiss
     let productsService: ProductsService
     let productId: String
 
     @State private var isFormPresented = false
+    @State private var sortOption: ReviewSortOption = .newest
 
     var body: some View {
         ScrollView {
@@ -24,7 +43,7 @@ struct ReviewsView: View {
                     writeButton
                     reviewsList(for: product)
                 }
-                .padding(16)
+                .padding(DSSpacing.l)
             }
         }
         .sheet(isPresented: $isFormPresented) {
@@ -48,7 +67,7 @@ struct ReviewsView: View {
             DSIconButton(systemImage: "xmark") {
                 dismiss()
             }
-            .padding(12)
+            .padding(DSSpacing.m)
         }
     }
 
@@ -71,7 +90,44 @@ struct ReviewsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(DSColors.favorite.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
+        }
+    }
+
+    private func sortedReviews(_ reviews: [Review]) -> [Review] {
+        switch sortOption {
+        case .newest:
+            reviews.sorted { $0.createdAt > $1.createdAt }
+        case .oldest:
+            reviews.sorted { $0.createdAt < $1.createdAt }
+        case .highestRating:
+            reviews.sorted { $0.rating > $1.rating }
+        case .lowestRating:
+            reviews.sorted { $0.rating < $1.rating }
+        }
+    }
+
+    private var sortMenu: some View {
+        Menu {
+            ForEach(ReviewSortOption.allCases) { option in
+                Button {
+                    sortOption = option
+                } label: {
+                    if option == sortOption {
+                        Label(option.title, systemImage: "checkmark")
+                    } else {
+                        Text(option.title)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(sortOption.title)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 11))
+            }
+            .font(DSTypography.caption)
+            .foregroundColor(DSColors.secondaryText)
         }
     }
 
@@ -84,9 +140,14 @@ struct ReviewsView: View {
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 40)
         } else {
-            VStack(spacing: 12) {
-                ForEach(product.reviews) { review in
-                    ReviewRow(review: review)
+            VStack(alignment: .trailing, spacing: 12) {
+                if product.reviews.count > 1 {
+                    sortMenu
+                }
+                VStack(spacing: 12) {
+                    ForEach(sortedReviews(product.reviews)) { review in
+                        ReviewRow(review: review)
+                    }
                 }
             }
         }
@@ -114,7 +175,7 @@ private struct RatingBreakdown: View {
                         rating: Double(star),
                         size: 9,
                         color: value > 0
-                            ? .yellow : DSColors.secondaryText.opacity(0.4)
+                            ? DSColors.rating : DSColors.secondaryText.opacity(0.4)
                     )
 
                     GeometryReader { geo in
@@ -178,15 +239,15 @@ private struct ReviewRow: View {
                             }
                             .frame(width: 72, height: 72)
                             .clipped()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .clipShape(RoundedRectangle(cornerRadius: DSRadius.small))
                         }
                     }
                 }
             }
         }
-        .padding(12)
+        .padding(DSSpacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColors.secondaryBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
     }
 }

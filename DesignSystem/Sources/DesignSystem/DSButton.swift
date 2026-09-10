@@ -38,10 +38,11 @@ public struct DSButton: View {
                 .font(DSTypography.headline)
                 .foregroundColor(textColor)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
+                .padding(.vertical, DSSpacing.l)
                 .background(background)
-                .cornerRadius(12)
+                .cornerRadius(DSRadius.medium)
         }
+        .buttonStyle(DSPressableStyle())
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)
     }
@@ -56,7 +57,7 @@ public struct DSButton: View {
         case .outline:
             Color.clear
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: DSRadius.medium)
                         .stroke(DSColors.secondaryText, lineWidth: 1)
                 )
         case .destructive:
@@ -70,6 +71,15 @@ public struct DSButton: View {
             return .white
         case .outline:
             return DSColors.text
+        }
+    }
+    
+    private struct DSPressableStyle: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .scaleEffect(configuration.isPressed ? 0.97 : 1)
+                .opacity(configuration.isPressed ? 0.85 : 1)
+                .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
         }
     }
 }

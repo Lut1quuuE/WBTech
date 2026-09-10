@@ -12,7 +12,7 @@ public struct DSRatingStars: View {
     private let size: CGFloat
     private let color: Color
 
-    public init(rating: Double, size: CGFloat = 14, color: Color = .yellow) {
+    public init(rating: Double, size: CGFloat = 14, color: Color = DSColors.rating) {
         self.rating = rating
         self.size = size
         self.color = color

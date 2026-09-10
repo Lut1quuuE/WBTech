@@ -31,6 +31,6 @@ public struct DSTextField: View {
 
             Divider()
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, DSSpacing.xs)
     }
 }

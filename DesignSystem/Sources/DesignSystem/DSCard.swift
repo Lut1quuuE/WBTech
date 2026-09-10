@@ -15,13 +15,13 @@ public struct DSCard<Content: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DSSpacing.s) {
             content
         }
-        .padding(16)
+        .padding(DSSpacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColors.background)
-        .cornerRadius(16)
+        .cornerRadius(DSRadius.large)
         .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 2)
     }
 }
