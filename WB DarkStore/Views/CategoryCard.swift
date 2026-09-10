@@ -21,7 +21,7 @@ struct CategoryCard: View {
         .frame(maxWidth: .infinity)
         .clipped()
         .background(DSColors.secondaryBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
         .padding(.horizontal, 2)
         .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 2)
     }
@@ -49,7 +49,7 @@ struct CategoryCard: View {
             .fontWeight(.semibold)
             .multilineTextAlignment(.leading)
             .lineLimit(2)
-            .padding(.horizontal, 12)
-            .padding(.bottom, 12)
+            .padding(.horizontal, DSSpacing.m)
+            .padding(.bottom, DSSpacing.m)
     }
 }

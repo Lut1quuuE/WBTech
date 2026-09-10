@@ -52,8 +52,8 @@ public struct DSStepper: View {
                     .foregroundColor(foreground)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, DSSpacing.m)
+        .padding(.vertical, DSSpacing.s)
         .background(background)
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }

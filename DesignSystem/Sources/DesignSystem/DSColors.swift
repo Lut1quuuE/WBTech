@@ -17,24 +17,21 @@ public struct DSColors {
             Color(hex: "AE1AE8"),
             Color(hex: "9A10F0"),
             Color(hex: "8306F7"),
-            Color(hex: "6600FF")
+            Color(hex: "6600FF"),
         ],
         startPoint: .leading,
         endPoint: .trailing
     )
 
     public static let primary = Color(hex: "7B2FF7")
-
+    public static let favorite = Color(hex: "FF3CAC")
+    public static let rating = Color(hex: "FFC107")
+    public static let success = Color(hex: "34C759")
     public static let background = Color(.systemBackground)
     public static let secondaryBackground = Color(.secondarySystemBackground)
-
     public static let text = Color(.label)
-    
     public static let buttonText = Color(.white)
-    
     public static let secondaryText = Color(.secondaryLabel)
-
-    public static let favorite = Color(hex: "FF3CAC")
-
     public static let destructive = Color.red
+
 }

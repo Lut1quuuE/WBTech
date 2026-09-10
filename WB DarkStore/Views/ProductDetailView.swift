@@ -23,22 +23,46 @@ struct ProductDetailView: View {
         self.productId = productId
     }
 
+    private var currentProduct: Product? {
+        guard let product = productsService.selectedProduct,
+            product.id == productId
+        else {
+            return nil
+        }
+        return product
+    }
+
     var body: some View {
         ScrollView {
-            if let product = productsService.selectedProduct {
-                VStack(alignment: .leading, spacing: 0) {
-                    image(for: product)
-                    detailsSection(for: product)
-                }
-            } else if productsService.isLoadingProduct {
-                ProgressView()
+            Group {
+                if let product = currentProduct {
+                    VStack(alignment: .leading, spacing: 0) {
+                        image(for: product)
+                        detailsSection(for: product)
+                    }
+                    .transition(.opacity)
+                } else if productsService.isLoadingProduct {
+                    ProgressView()
+                        .padding(.top, 100)
+                        .transition(.opacity)
+                } else if productsService.error != nil {
+                    DSErrorView {
+                        Task {
+                            await productsService.loadProduct(id: productId)
+                        }
+                    }
                     .padding(.top, 100)
-            } else if productsService.error != nil {
-                DSErrorView {
-                    Task { await productsService.loadProduct(id: productId) }
+                    .transition(.opacity)
                 }
-                .padding(.top, 100)
             }
+            .animation(
+                .easeInOut(duration: 0.25),
+                value: productsService.isLoadingProduct
+            )
+            .animation(
+                .easeInOut(duration: 0.25),
+                value: productsService.error != nil
+            )
         }
         .overlay(alignment: .topTrailing) {
             closeButton
@@ -47,7 +71,7 @@ struct ProductDetailView: View {
             await productsService.loadProduct(id: productId)
         }
         .sheet(isPresented: $areReviewsPresented) {
-            if let product = productsService.selectedProduct {
+            if let product = currentProduct {
                 ReviewsView(
                     productsService: productsService,
                     productId: productId
@@ -74,9 +98,9 @@ struct ProductDetailView: View {
                 .foregroundColor(DSColors.secondaryText)
 
             cartControl(for: product)
-                .padding(.top, 8)
+                .padding(.top, DSSpacing.s)
         }
-        .padding(16)
+        .padding(DSSpacing.l)
     }
 
     @ViewBuilder
@@ -135,6 +159,10 @@ struct ProductDetailView: View {
                     favouritesService.isFavourite(product.id)
                         ? DSColors.favorite : DSColors.secondaryText
                 )
+                .symbolEffect(
+                    .bounce,
+                    value: favouritesService.isFavourite(product.id)
+                )
                 .padding(10)
                 .background(DSColors.secondaryBackground, in: Circle())
             }
@@ -163,6 +191,6 @@ struct ProductDetailView: View {
         DSIconButton(systemImage: "xmark") {
             dismiss()
         }
-        .padding(16)
+        .padding(DSSpacing.l)
     }
 }

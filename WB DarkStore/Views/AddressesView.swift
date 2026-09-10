@@ -59,14 +59,17 @@ struct AddressesView: View {
 
     @ViewBuilder
     private var content: some View {
+        Group {
         if addressesService.isLoading && addressesService.addresses.isEmpty {
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .transition(.opacity)
         } else if addressesService.error != nil && addressesService.addresses.isEmpty {
             DSErrorView {
                 Task { await addressesService.loadAddresses() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transition(.opacity)
         } else {
             VStack(spacing: 0) {
                 ScrollView {
@@ -76,7 +79,7 @@ struct AddressesView: View {
                         }
                         addNewRow
                     }
-                    .padding(16)
+                    .padding(DSSpacing.l)
                 }
 
                 if selectedAddress != nil {
@@ -86,10 +89,14 @@ struct AddressesView: View {
                             dismiss()
                         }
                     }
-                    .padding(16)
+                    .padding(DSSpacing.l)
                 }
             }
+            .transition(.opacity)
         }
+        }
+        .animation(.easeInOut(duration: 0.25), value: addressesService.isLoading)
+        .animation(.easeInOut(duration: 0.25), value: addressesService.error != nil)
     }
 
     private func row(for address: SavedAddress) -> some View {
@@ -114,10 +121,10 @@ struct AddressesView: View {
                     .foregroundColor(DSColors.secondaryText)
             }
         }
-        .padding(12)
+        .padding(DSSpacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(isSelected ? DSColors.primary.opacity(0.1) : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
         .contentShape(Rectangle())
         .onTapGesture {
             selectedID = address.id
@@ -153,6 +160,6 @@ struct AddressesView: View {
             .foregroundColor(DSColors.text)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
+        .padding(.vertical, DSSpacing.xs)
     }
 }

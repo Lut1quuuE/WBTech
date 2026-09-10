@@ -27,7 +27,7 @@ public struct DSIconButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .foregroundColor(tint)
-                .padding(12)
+                .padding(DSSpacing.m)
                 .background(.ultraThinMaterial, in: Circle())
         }
     }

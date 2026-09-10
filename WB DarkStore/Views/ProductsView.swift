@@ -25,17 +25,23 @@ struct ProductsView: View {
             await productsService.loadProducts(category: category.id)
         }
         .overlay {
-            if productsService.isLoading {
-                ProgressView()
-            } else if productsService.error != nil {
-                DSErrorView {
-                    Task {
-                        await productsService.loadProducts(
-                            category: category.id
-                        )
+            Group {
+                if productsService.isLoading {
+                    ProgressView()
+                        .transition(.opacity)
+                } else if productsService.error != nil {
+                    DSErrorView {
+                        Task {
+                            await productsService.loadProducts(
+                                category: category.id
+                            )
+                        }
                     }
+                    .transition(.opacity)
                 }
             }
+            .animation(.easeInOut(duration: 0.25), value: productsService.isLoading)
+            .animation(.easeInOut(duration: 0.25), value: productsService.error != nil)
         }
     }
 }

@@ -37,9 +37,9 @@ struct ProfileEditView: View {
                 DSTextField(placeholder: "День рождения", text: $birthday)
 
                 saveButton
-                    .padding(.top, 16)
+                    .padding(.top, DSSpacing.l)
             }
-            .padding(16)
+            .padding(DSSpacing.l)
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -90,7 +90,7 @@ struct ProfileEditView: View {
             .background(DSColors.secondaryBackground)
             .clipShape(Circle())
             .frame(maxWidth: .infinity)
-            .padding(.bottom, 16)
+            .padding(.bottom, DSSpacing.l)
     }
 
     private var saveButton: some View {

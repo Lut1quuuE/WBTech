@@ -35,7 +35,7 @@ struct ReviewFormView: View {
                 commentSection
                 mediaHints
             }
-            .padding(16)
+            .padding(DSSpacing.l)
         }
         .safeAreaInset(edge: .bottom) {
             submitBar
@@ -62,7 +62,7 @@ struct ReviewFormView: View {
             }
             .frame(width: 84, height: 84)
             .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 4) {
@@ -112,7 +112,7 @@ struct ReviewFormView: View {
             }
             .frame(height: 120)
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: DSRadius.medium)
                     .stroke(DSColors.secondaryText.opacity(0.25), lineWidth: 1)
             )
         }
@@ -138,7 +138,7 @@ struct ReviewFormView: View {
                 .foregroundColor(DSColors.favorite)
                 .frame(width: 56, height: 56)
                 .background(DSColors.secondaryBackground)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: DSRadius.medium))
 
             Text(text)
                 .font(DSTypography.caption)
@@ -163,8 +163,8 @@ struct ReviewFormView: View {
                 submit()
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, DSSpacing.l)
+        .padding(.vertical, DSSpacing.m)
         .background(.regularMaterial)
     }
 

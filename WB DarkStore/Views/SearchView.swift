@@ -47,26 +47,37 @@ struct SearchView: View {
 
     @ViewBuilder
     private var content: some View {
-        if productsService.isLoading && productsService.products.isEmpty {
-            ProgressView()
+        Group {
+            if productsService.isLoading && productsService.products.isEmpty {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity)
+            } else if productsService.error != nil && productsService.products.isEmpty {
+                DSErrorView {
+                    Task { await productsService.loadProducts(pageSize: 100) }
+                }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if productsService.error != nil && productsService.products.isEmpty {
-            DSErrorView {
-                Task { await productsService.loadProducts(pageSize: 100) }
+                .transition(.opacity)
+            } else if trimmedQuery.isEmpty {
+                hint
+                    .transition(.opacity)
+            } else if results.isEmpty {
+                Text("Ничего не найдено")
+                    .font(DSTypography.body)
+                    .foregroundColor(DSColors.secondaryText)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity)
+            } else {
+                ProductsGridView(
+                    products: results
+                )
+                .transition(.opacity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if trimmedQuery.isEmpty {
-            hint
-        } else if results.isEmpty {
-            Text("Ничего не найдено")
-                .font(DSTypography.body)
-                .foregroundColor(DSColors.secondaryText)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            ProductsGridView(
-                products: results
-            )
         }
+        .animation(.easeInOut(duration: 0.25), value: productsService.isLoading)
+        .animation(.easeInOut(duration: 0.25), value: productsService.error != nil)
+        .animation(.easeInOut(duration: 0.25), value: trimmedQuery.isEmpty)
+        .animation(.easeInOut(duration: 0.25), value: results.isEmpty)
     }
 
     private var hint: some View {

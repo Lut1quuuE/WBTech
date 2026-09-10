@@ -81,11 +81,11 @@ struct CatalogView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(12)
+                .padding(DSSpacing.m)
                 .background(DSColors.secondaryBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+                .padding(.horizontal, DSSpacing.l)
+                .padding(.top, DSSpacing.s)
             }
     
     private var avatarCircle: some View {
@@ -118,7 +118,7 @@ struct CatalogView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, DSSpacing.l)
         }
     }
 
@@ -134,12 +134,18 @@ struct CatalogView: View {
 
     @ViewBuilder
     private var overlayContent: some View {
+        Group {
             if categoriesService.isLoading && categoriesService.categories.isEmpty {
                 ProgressView()
+                    .transition(.opacity)
             } else if categoriesService.error != nil && categoriesService.categories.isEmpty {
                 DSErrorView {
                     Task { await categoriesService.loadCategories() }
                 }
+                .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: categoriesService.isLoading)
+        .animation(.easeInOut(duration: 0.25), value: categoriesService.error != nil)
+    }
 }

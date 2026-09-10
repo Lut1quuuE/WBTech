@@ -10,6 +10,7 @@ import SwiftUI
 
 struct OrderSuccessView: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var isContentVisible = false
 
     var body: some View {
         ZStack {
@@ -20,15 +21,21 @@ struct OrderSuccessView: View {
                 Image(systemName: "checkmark")
                     .font(.system(size: 112, weight: .bold))
                     .foregroundColor(.white)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, DSSpacing.s)
+                    .scaleEffect(isContentVisible ? 1 : 0.4)
+                    .opacity(isContentVisible ? 1 : 0)
                 Text("Заказ\nоформлен")
                     .font(.system(size: 48, weight: .bold))
                     .foregroundColor(.white)
+                    .opacity(isContentVisible ? 1 : 0)
+                    .offset(y: isContentVisible ? 0 : 12)
                 Text("Товары уже в процессе сборки, \nскоро привезем!")
                     .font(DSTypography.headline)
                     .foregroundColor(.white.opacity(0.85))
+                    .opacity(isContentVisible ? 1 : 0)
+                    .offset(y: isContentVisible ? 0 : 12)
             }
-            .padding(24)
+            .padding(DSSpacing.xl)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .safeAreaInset(edge: .bottom) {
@@ -39,12 +46,17 @@ struct OrderSuccessView: View {
                     .font(DSTypography.headline)
                     .foregroundColor(DSColors.primary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, DSSpacing.l)
                     .background(Color.white)
                     .clipShape(Capsule())
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
+            .padding(.horizontal, DSSpacing.xl)
+            .padding(.bottom, DSSpacing.s)
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+                isContentVisible = true
+            }
         }
     }
 }

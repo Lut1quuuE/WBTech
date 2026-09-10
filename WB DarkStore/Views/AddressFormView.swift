@@ -36,7 +36,7 @@ struct AddressFormView: View {
     var body: some View {
         ScrollView {
             adressFields
-            .padding(16)
+            .padding(DSSpacing.l)
             .padding(.top, 44)
         }
         .overlay(alignment: .top) {
@@ -78,8 +78,8 @@ struct AddressFormView: View {
                         .disabled(isDeleting)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+                .padding(.horizontal, DSSpacing.l)
+                .padding(.top, DSSpacing.s)
     }
 
     private func save() {
@@ -109,6 +109,6 @@ struct AddressFormView: View {
         ) {
             save()
         }
-        .padding(16)
+        .padding(DSSpacing.l)
     }
 }
